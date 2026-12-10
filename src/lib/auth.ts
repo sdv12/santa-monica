@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { hasSupabase } from "./data";
-import { supabaseServer } from "./supabase-server";
+import { esAdminDeOliva, supabaseServer } from "./supabase-server";
 
 /**
  * Login de prueba, sin Supabase: entrar con cualquier email y la clave "demo".
@@ -19,7 +19,8 @@ export async function getAdmin(): Promise<AdminUser | null> {
   if (hasSupabase) {
     const db = await supabaseServer();
     const { data } = (await db?.auth.getUser()) ?? { data: { user: null } };
-    return data.user ? { email: data.user.email ?? "" } : null;
+    if (!db || !data.user || !(await esAdminDeOliva(db))) return null;
+    return { email: data.user.email ?? "" };
   }
   if (devAuthEnabled) {
     const store = await cookies();

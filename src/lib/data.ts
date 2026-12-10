@@ -48,7 +48,8 @@ export const hasSupabase = Boolean(supabaseUrl && supabaseAnon);
 async function anonClient() {
   if (!supabaseUrl || !supabaseAnon) return null;
   const { createClient } = await import("@supabase/supabase-js");
-  return createClient(supabaseUrl, supabaseAnon, { auth: { persistSession: false } });
+  // La base es compartida con otras apps: Oliva usa su propio esquema.
+  return createClient(supabaseUrl, supabaseAnon, { auth: { persistSession: false }, db: { schema: "oliva" } });
 }
 
 // ───────── Almacenamiento de prueba (sin Supabase todavía) ─────────

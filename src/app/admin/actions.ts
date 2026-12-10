@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { DEV_COOKIE, DEV_PASSWORD, devAuthEnabled, requireAdmin } from "@/lib/auth";
 import { hasSupabase, getSettings } from "@/lib/data";
-import { supabaseServer } from "@/lib/supabase-server";
+import { esAdminDeOliva, supabaseServer } from "@/lib/supabase-server";
 import { createAdminBooking, createBlock, createEvent, deleteBlock, deleteEvent, saveSettings, setBookingStatus, setDepositReceived, type Result } from "@/lib/admin-data";
 import { validateContact } from "@/lib/booking-rules";
 import { isISO } from "@/lib/dates";
@@ -27,7 +27,12 @@ export async function login(email: string, password: string): Promise<{ ok: fals
   if (hasSupabase) {
     const db = await supabaseServer();
     const { error } = (await db?.auth.signInWithPassword({ email: email.trim(), password })) ?? { error: true };
-    if (error) return wrong;
+    if (error || !db) return wrong;
+    // La cuenta puede existir por otra app: si no administra Oliva, se cierra la sesión.
+    if (!(await esAdminDeOliva(db))) {
+      await db.auth.signOut();
+      return { ok: false, error: "Esta cuenta no administra Oliva." };
+    }
   } else if (devAuthEnabled) {
     if (password !== DEV_PASSWORD) return wrong;
     (await cookies()).set(DEV_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/" });

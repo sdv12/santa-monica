@@ -9,3 +9,8 @@ firebase-debug.log
 # Local Netlify folder
 .netlify
 deno.lock
+
+# Respaldo de variables de entorno
+.env*
+!.env.example
+supabase/.temp
